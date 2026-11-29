@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../data/repositories/auth_repository.dart';
 
 class LoginViewModel extends ChangeNotifier {

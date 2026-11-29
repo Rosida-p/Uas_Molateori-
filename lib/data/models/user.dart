@@ -1,11 +1,10 @@
 class User {
   final int id;
-  final String name;
+  final String name; // diisi dari username
   final String email;
   final String? phone;
   final String? role;
 
-  // Dari bagian "profile"
   final String? fullName;
   final String? gender;
   final String? birthDate;
@@ -31,25 +30,28 @@ class User {
     this.postalCode,
   });
 
-  // Menerima isi "data" dari response GET /profile
-    factory User.fromJson(Map data) {
-    final user = Map<String, dynamic>.from(data['user']);
-    final profile = Map<String, dynamic>.from(data['profile'] ?? {});
+  // Menerima response GET /auth/me dari DummyJSON
+  factory User.fromJson(Map<String, dynamic> json) {
+    final addr = Map<String, dynamic>.from(json['address'] ?? {});
+
+    final firstName = (json['firstName'] ?? '').toString();
+    final lastName = (json['lastName'] ?? '').toString();
+    final full = '$firstName $lastName'.trim();
 
     return User(
-      id: user['id'],
-      name: user['name'],
-      email: user['email'],
-      phone: user['phone'],
-      role: user['role'],
-      fullName: profile['full_name'],
-      gender: profile['gender'],
-      birthDate: profile['birth_date'],
-      avatar: profile['avatar'],
-      address: profile['address'],
-      city: profile['city'],
-      province: profile['province'],
-      postalCode: profile['postal_code'],
+      id: json['id'],
+      name: (json['username'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+      phone: json['phone']?.toString(),
+      role: json['role']?.toString(),
+      fullName: full.isEmpty ? null : full,
+      gender: json['gender']?.toString(),
+      birthDate: json['birthDate']?.toString(),
+      avatar: json['image']?.toString(),
+      address: addr['address']?.toString(),
+      city: addr['city']?.toString(),
+      province: addr['state']?.toString(),
+      postalCode: addr['postalCode']?.toString(),
     );
   }
 }

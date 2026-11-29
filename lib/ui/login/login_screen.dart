@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'login_viewmodel.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,13 +12,13 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _viewModel = LoginViewModel();
   final _formKey = GlobalKey<FormState>();
-  final _emailC = TextEditingController();
+  final _usernameC = TextEditingController();
   final _passwordC = TextEditingController();
   bool _obscure = true;
 
   @override
   void dispose() {
-    _emailC.dispose();
+    _usernameC.dispose();
     _passwordC.dispose();
     _viewModel.dispose();
     super.dispose();
@@ -26,8 +27,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final success =
-        await _viewModel.login(_emailC.text.trim(), _passwordC.text);
+    final success = await _viewModel.login(
+      _usernameC.text.trim(),
+      _passwordC.text,
+    );
 
     if (!mounted) return;
     if (success) {
@@ -46,7 +49,6 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            // Layar ikut berubah saat state ViewModel berubah
             child: ListenableBuilder(
               listenable: _viewModel,
               builder: (context, _) {
@@ -54,32 +56,31 @@ class _LoginScreenState extends State<LoginScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      Icon(Icons.lock_outline,
-                          size: 80,
-                          color: Theme.of(context).colorScheme.primary),
+                      Icon(
+                        Icons.lock_outline,
+                        size: 80,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                       const SizedBox(height: 12),
-                      const Text('Selamat Datang',
-                          style: TextStyle(
-                              fontSize: 26, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Selamat Datang',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const Text('Masuk untuk melanjutkan'),
                       const SizedBox(height: 32),
                       TextFormField(
-                        controller: _emailC,
-                        keyboardType: TextInputType.emailAddress,
+                        controller: _usernameC,
                         decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email),
+                          labelText: 'Username',
+                          prefixIcon: Icon(Icons.person),
                           border: OutlineInputBorder(),
                         ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) {
-                            return 'Email wajib diisi';
-                          }
-                          if (!v.contains('@')) {
-                            return 'Format email tidak valid';
-                          }
-                          return null;
-                        },
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Username wajib diisi'
+                            : null,
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
@@ -90,9 +91,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: const Icon(Icons.lock),
                           border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscure
-                                ? Icons.visibility
-                                : Icons.visibility_off),
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
                             onPressed: () =>
                                 setState(() => _obscure = !_obscure),
                           ),
@@ -112,7 +115,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Text('Login'),
                         ),
