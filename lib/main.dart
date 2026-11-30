@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'ui/splash/splash_screen.dart';
 import 'ui/login/login_screen.dart';
 import 'ui/profile/profile_screen.dart';
+import 'ui/theme/app_theme.dart';
 
 void main() => runApp(const MyApp());
 
@@ -13,10 +14,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Mola App',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
       initialRoute: '/',
       routes: {
         '/': (_) => const SplashScreen(),
