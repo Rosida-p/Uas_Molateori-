@@ -6,7 +6,7 @@ class SplashViewModel {
   // Menentukan layar tujuan setelah splash selesai
   Future<String> getNextRoute() async {
     // Beri waktu animasi Lottie tampil
-    await Future.delayed(const Duration(seconds: 10));
+    await Future.delayed(const Duration(seconds: 5));
 
     final hasToken = await _repository.hasToken();
     if (!hasToken) return '/login';
