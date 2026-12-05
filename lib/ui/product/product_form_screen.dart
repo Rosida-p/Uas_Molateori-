@@ -146,38 +146,224 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return null;
   }
 
-  Widget _imageSection() {
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            height: 180,
-            width: double.infinity,
-            child: _newImage != null
-                ? Image.memory(_newImage!.bytes, fit: BoxFit.cover)
-                : ProductImage(
-                    url: widget.product?.image,
-                    width: double.infinity,
-                    height: 180,
-                  ),
+  // Kartu putih dengan judul bagian
+  Widget _section({
+    required IconData icon,
+    required String title,
+    required List<Widget> children,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 14),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _imageSection() {
+    final scheme = Theme.of(context).colorScheme;
+    return _section(
+      icon: Icons.image_outlined,
+      title: 'Foto produk',
+      children: [
+        Container(
+          height: 200,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: scheme.primary.withAlpha(20),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: _newImage != null
+              ? Image.memory(_newImage!.bytes, fit: BoxFit.contain)
+              : ProductImage(
+                  url: widget.product?.image,
+                  width: double.infinity,
+                  height: 200,
+                  fit: BoxFit.contain,
+                ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            OutlinedButton.icon(
-              onPressed: _saving ? null : _pickImage,
-              icon: const Icon(Icons.image),
-              label: Text(_newImage == null ? 'Pilih gambar' : 'Ganti gambar'),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _saving ? null : _pickImage,
+                icon: const Icon(Icons.upload_outlined),
+                label: Text(
+                  _newImage == null ? 'Pilih gambar' : 'Ganti gambar',
+                ),
+              ),
             ),
-            if (_newImage != null)
+            if (_newImage != null) ...[
+              const SizedBox(width: 8),
               TextButton(
                 onPressed: () => setState(() => _newImage = null),
                 child: const Text('Batalkan'),
               ),
+            ],
           ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Opsional. Gunakan gambar jpg atau png.',
+          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+
+  Widget _basicSection() {
+    return _section(
+      icon: Icons.edit_note,
+      title: 'Informasi dasar',
+      children: [
+        TextFormField(
+          controller: _nameC,
+          decoration: const InputDecoration(labelText: 'Nama produk'),
+          validator: (v) => _required(v, 'Nama'),
+        ),
+        const SizedBox(height: 12),
+        ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final cats = _viewModel.categories;
+            final selected = cats.any((c) => c.id == _categoryId)
+                ? _categoryId
+                : null;
+
+            return DropdownButtonFormField<int>(
+              value: selected,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: _isEdit ? 'Kategori (opsional)' : 'Kategori',
+                helperText: cats.isEmpty ? 'Memuat kategori...' : null,
+              ),
+              items: cats
+                  .map(
+                    (c) =>
+                        DropdownMenuItem<int>(value: c.id, child: Text(c.name)),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => _categoryId = v),
+              validator: (v) =>
+                  (!_isEdit && v == null) ? 'Kategori wajib dipilih' : null,
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _descC,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Deskripsi',
+            alignLabelWithHint: true,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // SKU dan slug hanya diisi saat tambah baru
+  Widget _identitySection() {
+    return _section(
+      icon: Icons.qr_code_2,
+      title: 'Kode produk',
+      children: [
+        TextFormField(
+          controller: _skuC,
+          decoration: const InputDecoration(
+            labelText: 'SKU',
+            helperText: 'Harus unik, contoh: HP-TES-001',
+          ),
+          validator: (v) => _required(v, 'SKU'),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _slugC,
+          decoration: const InputDecoration(
+            labelText: 'Slug (opsional)',
+            helperText: 'Kosongkan untuk dibuat otomatis dari nama',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _priceStockSection() {
+    return _section(
+      icon: Icons.sell_outlined,
+      title: 'Harga dan stok',
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                controller: _priceC,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Harga',
+                  prefixText: 'Rp ',
+                ),
+                validator: (v) => _number(v, 'Harga'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: TextFormField(
+                controller: _stockC,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Stok'),
+                validator: (v) => _number(v, 'Stok'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _statusSection() {
+    return _section(
+      icon: Icons.toggle_on_outlined,
+      title: 'Status',
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Produk aktif'),
+          subtitle: Text(
+            _active ? 'Tampil di daftar produk' : 'Disembunyikan dari daftar',
+          ),
+          value: _active,
+          onChanged: (v) => setState(() => _active = v),
         ),
       ],
     );
@@ -187,123 +373,43 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Edit Produk' : 'Tambah Produk')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              _imageSection(),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameC,
-                decoration: const InputDecoration(
-                  labelText: 'Nama produk',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _required(v, 'Nama'),
-              ),
-              const SizedBox(height: 12),
-              ListenableBuilder(
-                listenable: _viewModel,
-                builder: (context, _) {
-                  final cats = _viewModel.categories;
-                  final selected = cats.any((c) => c.id == _categoryId)
-                      ? _categoryId
-                      : null;
-
-                  return DropdownButtonFormField<int>(
-                    value: selected,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: _isEdit ? 'Kategori (opsional)' : 'Kategori',
-                      helperText: cats.isEmpty ? 'Memuat kategori...' : null,
-                      border: const OutlineInputBorder(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  _imageSection(),
+                  _basicSection(),
+                  if (!_isEdit) _identitySection(),
+                  _priceStockSection(),
+                  _statusSection(),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _saving ? null : _submit,
+                      icon: _saving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(_isEdit ? Icons.save_outlined : Icons.add),
+                      label: Text(
+                        _isEdit ? 'Simpan perubahan' : 'Tambah produk',
+                      ),
                     ),
-                    items: cats
-                        .map(
-                          (c) => DropdownMenuItem<int>(
-                            value: c.id,
-                            child: Text(c.name),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) => setState(() => _categoryId = v),
-                    validator: (v) => (!_isEdit && v == null)
-                        ? 'Kategori wajib dipilih'
-                        : null,
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              if (!_isEdit) ...[
-                TextFormField(
-                  controller: _slugC,
-                  decoration: const InputDecoration(
-                    labelText: 'Slug (kosongkan untuk otomatis)',
-                    border: OutlineInputBorder(),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _skuC,
-                  decoration: const InputDecoration(
-                    labelText: 'SKU',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) => _required(v, 'SKU'),
-                ),
-                const SizedBox(height: 12),
-              ],
-              TextFormField(
-                controller: _descC,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Deskripsi',
-                  border: OutlineInputBorder(),
-                ),
+                ],
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _priceC,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Harga (Rp)',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _number(v, 'Harga'),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _stockC,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Stok',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _number(v, 'Stok'),
-              ),
-              SwitchListTile(
-                title: const Text('Produk aktif'),
-                value: _active,
-                onChanged: (v) => setState(() => _active = v),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: _saving ? null : _submit,
-                  child: _saving
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_isEdit ? 'Simpan perubahan' : 'Tambah produk'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
