@@ -201,6 +201,19 @@ class _LoginScreenState extends State<LoginScreen> {
                         )
                       : const Text('Login'),
                 ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Belum punya akun?'),
+                    TextButton(
+                      onPressed: _viewModel.isLoading
+                          ? null
+                          : () => Navigator.pushNamed(context, '/register'),
+                      child: const Text('Daftar'),
+                    ),
+                  ],
+                ),
               ],
             ),
           );

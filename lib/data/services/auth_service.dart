@@ -27,6 +27,34 @@ class AuthService {
     throw Exception(body['message'] ?? 'Login gagal');
   }
 
+  // POST /register -> daftar akun baru
+  Future<void> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final res = await http.post(
+      Uri.parse(ApiEndpoints.register),
+      headers: _headers(),
+      body: jsonEncode({
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      }),
+    );
+
+    final body = jsonDecode(res.body);
+    if ((res.statusCode == 200 || res.statusCode == 201) &&
+        body['success'] == true) {
+      return;
+    }
+    throw Exception(body['message'] ?? 'Registrasi gagal');
+  }
+
   // GET /profile -> mengembalikan data user
   Future<User> getProfile(String token) async {
     final res = await http.get(

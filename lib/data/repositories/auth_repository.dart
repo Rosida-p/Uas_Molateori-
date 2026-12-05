@@ -11,6 +11,23 @@ class AuthRepository {
     await TokenStorage.saveToken(token);
   }
 
+  // Register: kirim data pendaftaran ke API
+  Future<void> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _service.register(
+      name: name,
+      email: email,
+      phone: phone,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
+  }
+
   // Cek apakah ada token tersimpan (dipakai Splash)
   Future<bool> hasToken() async {
     final token = await TokenStorage.getToken();

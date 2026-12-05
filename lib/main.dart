@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'ui/splash/splash_screen.dart';
 import 'ui/login/login_screen.dart';
+import 'ui/register/register_screen.dart';
 import 'ui/profile/profile_screen.dart';
 import 'ui/theme/app_theme.dart';
 
@@ -19,6 +20,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/': (_) => const SplashScreen(),
         '/login': (_) => const LoginScreen(),
+        '/register': (_) => const RegisterScreen(),
         '/profile': (_) => const ProfileScreen(),
       },
     );
