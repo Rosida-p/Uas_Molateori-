@@ -36,6 +36,13 @@ class User {
     final user = Map<String, dynamic>.from(data['user']);
     final profile = Map<String, dynamic>.from(data['profile'] ?? {});
 
+    // Server mengirim path ("avatars/x.jpg") dan/atau avatar_url (link penuh).
+    // Layar profil butuh link penuh yang diawali http.
+    String? avatar = (profile['avatar_url'] ?? profile['avatar']) as String?;
+    if (avatar != null && avatar.isNotEmpty && !avatar.startsWith('http')) {
+      avatar = 'https://mola.forloop.my.id/storage/$avatar';
+    }
+
     return User(
       id: user['id'],
       name: user['name'],
@@ -45,7 +52,7 @@ class User {
       fullName: profile['full_name'],
       gender: profile['gender'],
       birthDate: profile['birth_date'],
-      avatar: profile['avatar'],
+      avatar: avatar,
       address: profile['address'],
       city: profile['city'],
       province: profile['province'],
