@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../product/product_list_screen.dart';
+import 'avatar_image.dart';
+import 'edit_profile_screen.dart';
 import 'profile_viewmodel.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -74,20 +76,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           // State: success
-          final hasAvatar =
-              user.avatar != null && user.avatar!.startsWith('http');
-
           return SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 56,
-                  backgroundImage: hasAvatar
-                      ? NetworkImage(user.avatar!)
-                      : null,
-                  child: hasAvatar ? null : const Icon(Icons.person, size: 56),
-                ),
+                AvatarImage(url: user.avatar, radius: 56),
                 const SizedBox(height: 16),
                 Text(
                   user.fullName ?? user.name,
@@ -111,6 +104,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.edit),
+                    label: const Text('Edit Profile'),
+                    onPressed: () async {
+                      final updated = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditProfileScreen(user: user),
+                        ),
+                      );
+                      if (updated == true) _viewModel.loadProfile();
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
